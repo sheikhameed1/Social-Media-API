@@ -9,6 +9,7 @@ class PostCreate(BaseModel):
 class PostOut(PostCreate):
     id : int
     created_at : datetime
+    user_id : int
 
 class PostUpdate(PostCreate):
     published : bool
@@ -21,3 +22,10 @@ class UserOut(BaseModel):
     id : int
     email : EmailStr
     created_at : datetime
+
+class Token(BaseModel):
+    access_token : str
+    token_type : str
+
+class TokenData(BaseModel):
+    id : int
