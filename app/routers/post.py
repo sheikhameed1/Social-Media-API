@@ -13,13 +13,13 @@ router = APIRouter(
 def get_posts(current_user : dict = Depends(get_current_user), limit : int = 10, offset : int  = 0, search : Optional[str] = ""):
     
     with get_conn() as conn:
-        return conn.execute("SELECT * FROM posts WHERE (title ILIKE %s OR content ILIKE %s) AND user_id= %s LIMIT %s OFFSET %s",(f"%{search}%", f"%{search}%", current_user["id"], limit, offset)).fetchall()
+        return conn.execute("SELECT posts.*, COUNT(votes.post_id) as votes FROM posts LEFT JOIN votes ON posts.id = votes.post_id WHERE (title ILIKE %s OR content ILIKE %s) AND published= true GROUP BY posts.id LIMIT %s OFFSET %s",(f"%{search}%", f"%{search}%", limit, offset)).fetchall()
     
 
 @router.get("/latest", response_model=PostOut)
 def get_latest_post(current_user : dict = Depends(get_current_user)):
     with get_conn() as conn:
-        post = conn.execute("SELECT * FROM posts ORDER BY created_at DESC LIMIT 1").fetchone()
+        post = conn.execute("SELECT posts.*, COUNT(votes.post_id) as votes FROM posts LEFT JOIN votes ON posts.id = votes.post_id GROUP BY posts.id ORDER BY created_at DESC LIMIT 1").fetchone()
     if post is None:
         raise HTTPException(status_code=404, detail="No recent posts found")
     return post
@@ -28,7 +28,7 @@ def get_latest_post(current_user : dict = Depends(get_current_user)):
 def get_post_by_id(id : int, current_user : dict = Depends(get_current_user)):
 
     with get_conn() as conn:
-        post = conn.execute("SELECT * FROM posts WHERE id= %s", (id,)).fetchone()
+        post = conn.execute("SELECT posts.*, COUNT(votes.post_id) as votes FROM posts LEFT JOIN votes ON posts.id = votes.post_id WHERE id= %s GROUP BY posts.id", (id,)).fetchone()
     if post is None:
         raise HTTPException(status_code=404, detail=f"Post with id {id} was not found")
     return post
