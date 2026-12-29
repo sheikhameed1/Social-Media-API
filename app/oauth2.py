@@ -4,8 +4,8 @@ from jose import jwt, JWTError
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from .schemas import TokenData
-from .utils import get_conn
+from .schemas import TokenData, UserOut
+from .utils import DB
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -35,13 +35,12 @@ def verify_access_token(token : str, credentials_exception) -> TokenData:
 
     return TokenData(id=payload["user_id"]) 
 
-def get_current_user(token : str = Depends(oauth2_scheme)):
+def get_current_user(conn : DB, token : str = Depends(oauth2_scheme)):
 
     credentials_exception = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials", headers={"WWW-Authenticate" : "Bearer"})
 
     user_data = verify_access_token(token, credentials_exception)
     
-    with get_conn() as conn:
-        return conn.execute("SELECT * FROM users where id= %s", (user_data.id,)).fetchone()
+    return conn.execute("SELECT id, email, created_at FROM users where id= %s", (user_data.id,)).fetchone()
 
     

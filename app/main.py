@@ -1,8 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI 
+from contextlib import asynccontextmanager
 from .routers import post, user, auth, vote
 from fastapi.middleware.cors import CORSMiddleware
+from .database import pool
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    pool.open()
+    pool.wait() 
+    yield
+    pool.close()
+
+
+app = FastAPI(lifespan=lifespan)
 
 origins = ["*"]
 

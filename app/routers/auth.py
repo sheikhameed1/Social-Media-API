@@ -1,16 +1,15 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from fastapi.security.oauth2 import OAuth2PasswordRequestForm
 from ..schemas import Token
-from ..utils import get_conn, verify
+from ..utils import DB, verify
 from ..oauth2 import create_access_token
 
 router = APIRouter(tags=["Authentication"])
 
 @router.post("/login", response_model=Token)
-def login(user_credentials : OAuth2PasswordRequestForm = Depends()):
+def login( conn : DB, user_credentials : OAuth2PasswordRequestForm = Depends()):
 
-    with get_conn() as conn:
-        user = conn.execute("SELECT * FROM users where email= %s",(user_credentials.username,)).fetchone()
+    user = conn.execute("SELECT * FROM users where email= %s",(user_credentials.username,)).fetchone()
     if user is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid credentials")
 

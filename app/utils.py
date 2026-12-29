@@ -1,8 +1,8 @@
 from passlib.context import CryptContext
-import psycopg
-from psycopg.rows import dict_row
-import os
-from dotenv import load_dotenv
+from psycopg import Connection
+from typing import Annotated
+from fastapi import Depends
+from .database import get_conn
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def hash_password(password : str):
@@ -11,8 +11,6 @@ def hash_password(password : str):
 def verify(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
+DB = Annotated[Connection, Depends(get_conn, scope="function")]
 
-load_dotenv()
-DB_URL = os.getenv("DB_URL")
-def get_conn():
-    return psycopg.connect(DB_URL, row_factory= dict_row)
+
