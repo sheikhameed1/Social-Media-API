@@ -1,0 +1,28 @@
+services:
+  api:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: social_media_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_HOST: host.docker.internal
+    env_file:
+      - .env
+    depends_on:
+      - database
+
+  database:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+
+    volumes:
+      - postgres-db:/var/lib/postgresql
+      - ./tables.sql:/docker-entrypoint-initdb.d/tables.sql:ro
+
+volumes:
+  postgres-db:

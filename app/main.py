@@ -31,7 +31,7 @@ app.include_router(vote.router)
 
 @app.get("/")
 def root():
-    return {"message" : "Welcome to the COMPLETE SOCIAL MEDIA API application with posts and users"}
+    return {"message" : "Welcome to my social media api"}
 
 
 
